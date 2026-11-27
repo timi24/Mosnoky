@@ -13,7 +13,8 @@
         <style>
             :root { color-scheme: light; --ink: #221f1d; --muted: #857b72; --paper: #faf6f1; --card: #ffffff; --accent: #b1372f; --dark: #17140f; --line: #ece4d8; }
             * { box-sizing: border-box; }
-            body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Instrument Sans", ui-sans-serif, sans-serif; }
+            html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+            body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Instrument Sans", ui-sans-serif, sans-serif; -webkit-tap-highlight-color: transparent; }
             a { color: inherit; text-decoration: none; }
             .shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
             img { max-width: 100%; display: block; }
@@ -150,8 +151,6 @@
                 .hero-actions { gap: 8px; }
                 .hero-actions .button { padding: 10px 14px; font-size: .82rem; }
                 .catalog-pagination { align-items: stretch; flex-direction: column; }
-                .catalog-pagination-controls { flex-wrap: wrap; justify-content: center; }
-                .catalog-pagination-status { order: -1; width: 100%; text-align: center; }
                 .catalog-pagination-link, .catalog-pagination-current, .catalog-pagination-disabled { min-width: 34px; padding: 7px 9px; font-size: .75rem; }
             }
 
@@ -161,6 +160,7 @@
             .why-item h3 { margin: 0 0 6px; font-size: 1.05rem; }
             .why-item p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.6; }
 
+            .mission-section { background: var(--card); border-radius: 18px; padding: 60px; }
             .mission-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
             .mission-item { display: flex; gap: 14px; align-items: flex-start; }
             .mission-item p { margin: 0; color: var(--muted); font-size: .94rem; line-height: 1.6; }
@@ -180,6 +180,54 @@
                 .why-grid, .mission-grid { grid-template-columns: 1fr; }
                 .gallery-grid { grid-template-columns: repeat(2, 1fr); }
                 .craft-list { grid-template-columns: 1fr; }
+                .mission-section { padding: 36px; }
+            }
+
+            /* ===== Affichage téléphone (Android / iPhone) ===== */
+            /* Sur écran tactile : pas d'effet "survol" qui reste collé après un appui */
+            @media (hover: none) {
+                .button:hover, .product-card:hover { transform: none; box-shadow: none; }
+                .product-card:hover { border-color: var(--line); }
+                .thumb-arrow { background: rgba(0,0,0,.28); border-color: rgba(255,255,255,.5); width: 36px; height: 36px; }
+            }
+            /* Tablette : 2 produits par ligne */
+            @media (min-width: 561px) and (max-width: 900px) {
+                .products-grid { grid-template-columns: repeat(2, 1fr); }
+            }
+            @media (max-width: 760px) {
+                section.block { padding: 46px 0; }
+                .about-grid { gap: 26px; }
+                .services-grid { gap: 14px; }
+                .service-card { padding: 22px 20px; }
+                .why-grid { gap: 20px; }
+                .mission-section { padding: 30px 20px; }
+                .mission-grid { gap: 18px; }
+                .contact-section { padding: 30px 22px; border-radius: 14px; }
+                .contact-grid { gap: 26px; }
+                .contact-line { overflow-wrap: anywhere; }
+                /* Pagination : boutons Précédente / Suivante sur une ligne, numéros en dessous */
+                .catalog-pagination { align-items: stretch; flex-direction: column; gap: 10px; }
+                .catalog-pagination-summary { text-align: center; }
+                .catalog-pagination-controls { flex-wrap: wrap; justify-content: space-between; row-gap: 10px; }
+                .catalog-pagination-status { order: -1; width: 100%; text-align: center; }
+                .catalog-pagination-pages { order: 3; width: 100%; justify-content: center; }
+            }
+            /* Téléphone : 2 produits par ligne pour que la page reste courte */
+            @media (max-width: 560px) {
+                .products-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+                .product-card .body { padding: 12px; gap: 5px; }
+                .product-card h3 { font-size: .9rem; line-height: 1.3; }
+                .rating-line { font-size: .72rem; }
+                .price { font-size: .92rem; }
+                .thumb-arrow { width: 30px; height: 30px; font-size: 1rem; }
+                .thumb-arrow-prev { left: 5px; }
+                .thumb-arrow-next { right: 5px; }
+                .hero-actions .button { flex: 1 1 auto; }
+            }
+            @media (max-width: 360px) {
+                .brand-logo { height: 40px; }
+                .products-grid { gap: 10px; }
+                .product-card h3 { font-size: .85rem; }
             }
         </style>
     </head>
@@ -299,7 +347,7 @@
             </section>
 
             <!-- NOTRE MISSION -->
-            <section class="block" id="mission" style="background:var(--card); border-radius:18px; padding:60px;">
+            <section class="block mission-section" id="mission">
                 <div class="eyebrow">Notre engagement</div>
                 <h2>La qualité, dans chaque détail</h2>
                 <div class="mission-grid">
