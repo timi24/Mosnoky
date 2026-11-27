@@ -10,7 +10,7 @@ class StorefrontController extends Controller
 {
     public function index(): View
     {
-        $featuredProducts = Product::where('status', 'ACTIF')
+        $products = Product::where('status', 'ACTIF')
             ->with('images')
             ->withCount(['reviews as approved_reviews_count' => function ($q) {
                 $q->where('moderation_status', 'APPROUVE');
@@ -20,8 +20,9 @@ class StorefrontController extends Controller
             }], 'rating')
             ->withSum('orderItems as sold_count', 'quantity')
             ->orderByDesc('created_at')
-            ->limit(6)
-            ->get();
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->fragment('produits');
 
         // Diaporama du hero : plusieurs photos de produits choisies au
         // hasard, qui défilent côté client toutes les 3 secondes.
@@ -30,7 +31,7 @@ class StorefrontController extends Controller
         })->inRandomOrder()->limit(8)->get();
 
         return view('storefront.index', [
-            'featuredProducts' => $featuredProducts,
+            'products' => $products,
             'heroImages' => $heroImages,
         ]);
     }

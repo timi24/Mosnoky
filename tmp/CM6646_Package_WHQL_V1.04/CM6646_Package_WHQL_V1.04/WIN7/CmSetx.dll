@@ -1,0 +1,4 @@
+[SETUP]
+ATYPE=CM6646
+INI_PATH=SoftwareDriver\InI
+SupportOS=WIN7

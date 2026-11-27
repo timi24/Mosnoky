@@ -99,6 +99,14 @@
             .gold-stars { color: #e8a33d; letter-spacing: 1px; }
             .price-row { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 8px; }
             .price { font-weight: 800; font-size: 1.05rem; }
+            .catalog-pagination { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 13px; background: #fff; box-shadow: 0 4px 16px rgba(34, 31, 29, .04); }
+            .catalog-pagination-summary { margin: 0; color: var(--muted); font-size: .82rem; }
+            .catalog-pagination-controls, .catalog-pagination-pages { display: flex; align-items: center; gap: 7px; }
+            .catalog-pagination-link, .catalog-pagination-current, .catalog-pagination-disabled, .catalog-pagination-ellipsis { display: inline-flex; min-width: 36px; min-height: 36px; align-items: center; justify-content: center; padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font-size: .82rem; font-weight: 700; white-space: nowrap; }
+            .catalog-pagination-link:hover { border-color: var(--accent); color: var(--accent); }
+            .catalog-pagination-current { border-color: var(--accent); background: var(--accent); color: #fff; }
+            .catalog-pagination-disabled, .catalog-pagination-ellipsis { color: #aaa198; }
+            .catalog-pagination-status { margin: 0 3px; color: var(--muted); font-size: .8rem; white-space: nowrap; }
 
             /* Contact / Footer */
             .contact-section { background: var(--dark); color: #efe9e0; border-radius: 18px; padding: 60px; margin: 20px 0 40px; }
@@ -141,6 +149,10 @@
                 .hero-content { padding: 28px 22px; }
                 .hero-actions { gap: 8px; }
                 .hero-actions .button { padding: 10px 14px; font-size: .82rem; }
+                .catalog-pagination { align-items: stretch; flex-direction: column; }
+                .catalog-pagination-controls { flex-wrap: wrap; justify-content: center; }
+                .catalog-pagination-status { order: -1; width: 100%; text-align: center; }
+                .catalog-pagination-link, .catalog-pagination-current, .catalog-pagination-disabled { min-width: 34px; padding: 7px 9px; font-size: .75rem; }
             }
 
             .why-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
@@ -325,21 +337,19 @@
 
             <!-- TÉMOIGNAGE -->
             <section class="block testimonial-section">
-                <div class="testimonial-quote">
-                    "Chez Mosnoky, nous offrons la possibilité d'acheter en gros ou au détail, selon vos besoins. Grâce à notre service fiable, nous assurons la livraison partout dans le monde, afin que nos créations 'Made in Burkina Faso' puissent voyager jusqu'à vous."
-                </div>
+                
             </section>
 
-            <!-- PRODUITS VEDETTES -->
+            <!-- CATALOGUE COMPLET -->
             <section class="block" id="produits">
                 <div class="eyebrow">Notre catalogue</div>
-                <h2>Nos créations récentes</h2>
+                <h2>Tous nos produits</h2>
 
-                @if ($featuredProducts->isEmpty())
+                @if ($products->isEmpty())
                     <p style="color:var(--muted);">Nos produits arrivent bientôt. Revenez très vite !</p>
                 @else
                     <div class="products-grid">
-                        @foreach ($featuredProducts as $product)
+                        @foreach ($products as $product)
                             @php
                                 $primaryImage = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
                                 $productLink = auth()->check() ? route('products.show', $product) : route('login');
@@ -375,6 +385,56 @@
                                 </div>
                             </a>
                         @endforeach
+                    </div>
+
+                    <div class="catalog-pagination">
+                        <p class="catalog-pagination-summary">Affichage de {{ $products->firstItem() }} à {{ $products->lastItem() }} sur {{ $products->total() }} produits</p>
+
+                        @if ($products->hasPages())
+                            @php
+                                $firstVisiblePage = max(1, $products->currentPage() - 1);
+                                $lastVisiblePage = min($products->lastPage(), $products->currentPage() + 1);
+                            @endphp
+                            <nav class="catalog-pagination-controls" aria-label="Pagination du catalogue">
+                                @if ($products->onFirstPage())
+                                    <span class="catalog-pagination-disabled" aria-disabled="true">← Précédente</span>
+                                @else
+                                    <a class="catalog-pagination-link" href="{{ $products->previousPageUrl() }}" rel="prev">← Précédente</a>
+                                @endif
+
+                                <span class="catalog-pagination-status">Page {{ $products->currentPage() }} sur {{ $products->lastPage() }}</span>
+
+                                <div class="catalog-pagination-pages">
+                                    @if ($firstVisiblePage > 1)
+                                        <a class="catalog-pagination-link" href="{{ $products->url(1) }}" aria-label="Page 1">1</a>
+                                        @if ($firstVisiblePage > 2)
+                                            <span class="catalog-pagination-ellipsis" aria-hidden="true">…</span>
+                                        @endif
+                                    @endif
+
+                                    @for ($page = $firstVisiblePage; $page <= $lastVisiblePage; $page++)
+                                        @if ($page === $products->currentPage())
+                                            <span class="catalog-pagination-current" aria-current="page">{{ $page }}</span>
+                                        @else
+                                            <a class="catalog-pagination-link" href="{{ $products->url($page) }}" aria-label="Page {{ $page }}">{{ $page }}</a>
+                                        @endif
+                                    @endfor
+
+                                    @if ($lastVisiblePage < $products->lastPage())
+                                        @if ($lastVisiblePage < $products->lastPage() - 1)
+                                            <span class="catalog-pagination-ellipsis" aria-hidden="true">…</span>
+                                        @endif
+                                        <a class="catalog-pagination-link" href="{{ $products->url($products->lastPage()) }}" aria-label="Page {{ $products->lastPage() }}">{{ $products->lastPage() }}</a>
+                                    @endif
+                                </div>
+
+                                @if ($products->hasMorePages())
+                                    <a class="catalog-pagination-link" href="{{ $products->nextPageUrl() }}" rel="next">Suivante →</a>
+                                @else
+                                    <span class="catalog-pagination-disabled" aria-disabled="true">Suivante →</span>
+                                @endif
+                            </nav>
+                        @endif
                     </div>
                 @endif
             </section>
