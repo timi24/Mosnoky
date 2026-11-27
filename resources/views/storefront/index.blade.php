@@ -335,10 +335,7 @@
                 <p class="craft-copy">De la conception aux finitions, nous accordons une attention particulière aux détails afin de proposer des produits qui reflètent notre engagement envers la qualité, le confort et l'élégance.</p>
             </section>
 
-            <!-- TÉMOIGNAGE -->
-            <section class="block testimonial-section">
-                
-            </section>
+            
 
             <!-- CATALOGUE COMPLET -->
             <section class="block" id="produits">
