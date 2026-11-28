@@ -394,7 +394,7 @@
                     </div>
 
                     <div class="catalog-pagination">
-                        <p class="catalog-pagination-summary">Affichage de {{ $products->firstItem() }} à {{ $products->lastItem() }} sur {{ $products->total() }} produits</p>
+                       
 
                         @if ($products->hasPages())
                             @php
